@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="地学基礎PWA" />
+  <title>青木の地学基礎 学習PWA</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    header small {
+      display: block;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .kpi {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .kpi .val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .kpi .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .chapter-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .chapter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chapter-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .flashcard {
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 2px solid var(--primary-border);
+      background: linear-gradient(180deg, #ffffff 0%, var(--primary-light) 100%);
+      border-radius: 18px;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard .tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .flashcard .q {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .flashcard .a {
+      margin-top: 14px;
+      font-size: 15px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      display: none;
+    }
+
+    .flashcard.revealed .a {
+      display: block;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .btn-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .choice-btn.correct {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .choice-btn.wrong {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #fafafa;
+      border: 1px solid var(--border);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .summary-box {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>青木の地学基礎 PWA</h1>
+      <small>Part 1〜6 / 全12章・理解度グラフ対応</small>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="sampleBtn" type="button">サンプル反映</button>
+      <button class="icon-btn" id="resetBtn" type="button">リセット</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="filter-row" id="partFilter"></div>
+
+    <!-- ホーム・理解度グラフ -->
+    <section class="view active" id="view-home">
+      <div class="card">
+        <h2>学習サマリー</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="val" id="kpiMastery">0%</div>
+            <div class="lbl">総合理解度</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpiCards">0/0</div>
+            <div class="lbl">習得カード</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpiQuiz">0%</div>
+            <div class="lbl">クイズ正答率</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Part別 達成率バー</h2>
+        <canvas id="partChart" width="640" height="220"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>章別 理解度チャート（12章）</h2>
+        <canvas id="chapterChart" width="640" height="320"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>直近クイズ推移</h2>
+        <canvas id="historyChart" width="640" height="190"></canvas>
+      </div>
+    </section>
+
+    <!-- まとめ -->
+    <section class="view" id="view-summary">
+      <div id="summaryList"></div>
+    </section>
+
+    <!-- 暗記カード -->
+    <section class="view" id="view-cards">
+      <div class="card">
+        <h2>暗記カード <span class="muted" id="cardCounter">1 / 1</span></h2>
+        <div class="flashcard" id="flashcard">
+          <div class="tag" id="cardTag">Part 6・Ch.11</div>
+          <div class="q" id="cardQ">読み込み中...</div>
+          <div class="a" id="cardA">解答</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-warn" id="cardRetryBtn" type="button">もう一回</button>
+          <button class="btn btn-primary" id="cardOkBtn" type="button">覚えた</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4択クイズ -->
+    <section class="view" id="view-quiz">
+      <div class="card">
+        <h2>4択クイズ <span class="muted" id="quizCounter">1 / 1</span></h2>
+        <p id="quizQ" style="font-weight:700;line-height:1.5;"></p>
+        <div id="quizChoices"></div>
+        <div class="summary-box" id="quizExplain" style="display:none;"></div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="quizPrevBtn" type="button">前へ</button>
+          <button class="btn btn-primary" id="quizNextBtn" type="button">次へ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" type="button">📊 グラフ</button>
+    <button class="nav-btn" data-view="summary" type="button">📘 まとめ</button>
+    <button class="nav-btn" data-view="cards" type="button">🃏 カード</button>
+    <button class="nav-btn" data-view="quiz" type="button">✅ クイズ</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "chigaku_pwa_state_v1";
+
+    const CHAPTERS = [
+      { id: 1, part: 1, title: "Ch.1 地球の形と大きさ・重力", summary: "子午線弧長や重力異常、地球内部の層構造の基本。" },
+      { id: 2, part: 1, title: "Ch.2 プレートテクトニクス", summary: "発散・収束・すれ違い境界と海嶺・海溝の成因。" },
+      { id: 3, part: 2, title: "Ch.3 地震と地球内部", summary: "P波・S波の走時曲線、震源決定、モホ面・グーテンベルク不連続面。" },
+      { id: 4, part: 2, title: "Ch.4 火成活動とマグマ", summary: "マグマの粘性・SiO2量と火山地形・火成岩の分類。" },
+      { id: 5, part: 3, title: "Ch.5 大気の構造と運動", summary: "対流圏・成層圏の温度分布、コリオリの力、大気大循環。" },
+      { id: 6, part: 3, title: "Ch.6 海洋の構造と気候変動", summary: "表層海流・深層循環、エルニーニョ／ラニーニャ現象。" },
+      { id: 7, part: 4, title: "Ch.7 宇宙と恒星", summary: "HR図、等級と距離、スペクトルと元素合成。" },
+      { id: 8, part: 4, title: "Ch.8 太陽系と惑星", summary: "地球型・木星型惑星の比較、ケプラーの法則、太陽活動。" },
+      { id: 9, part: 5, title: "Ch.9 地表の変化と堆積岩", summary: "風化・侵食・運搬・堆積、地層の対比と不整合。" },
+      { id: 10, part: 5, title: "Ch.10 地球史と古生物", summary: "示準化石・示相化石、先カンブリア〜新生代の変遷。" },
+      { id: 11, part: 6, title: "Ch.11 地球環境の科学", summary: "温室効果ガス（CO2・CH4・N2O・フロン）、オゾン層破壊、酸性雨（pH≦5.6）、海面水位上昇。" },
+      { id: 12, part: 6, title: "Ch.12 日本の自然環境", summary: "日本列島の形成（約1500万年前）、四季の気圧配置、地震・津波・火山災害・ハザードマップ。" }
+    ];
+
+    const CARDS = [
+      { id: "c1", ch: 11, part: 6, q: "人為的な温室効果ガスで割合が最も大きい気体は？", a: "二酸化炭素（CO2）" },
+      { id: "c2", ch: 11, part: 6, q: "成層圏のオゾン層を破壊する主な原子は？", a: "塩素原子（Cl：フロン由来）" },
+      { id: "c3", ch: 11, part: 6, q: "酸性雨の定義となるpHの基準は？", a: "pH 5.6 以下" },
+      { id: "c4", ch: 11, part: 6, q: "海氷が融けても海面水位が直接上がらない理由は？", a: "アルキメデスの原理により、すでに押しのけている水の体積と等しいため（氷床融解や熱膨張が水位上昇の主因）。" },
+      { id: 12, part: 6, q: "冬の日本列島に多い気圧配置と気候の特徴は？", a: "西高東低の気圧配置で、日本海側に雪が多く、太平洋側は乾燥して晴天が多い。" },
+      { id: 12, part: 6, q: "津波が陸に近づくと速さと波高はどうなる？", a: "水深が浅くなるほど速さは遅くなり、波高は高くなる。" },
+      { id: 5, part: 3, q: "対流圏で高度が上がると気温が下がる主な理由は？", a: "地表からの赤外線加熱が弱まり、上昇気流が断熱膨張するため。" },
+      { id: 7, part: 4, q: "HR図で主系列星が並ぶ帯は何を表す？", a: "水素核融合を行っている安定した恒星の段階。" }
+    ];
+
+    const QUIZZES = [
+      {
+        id: "q1", ch: 11, part: 6,
+        q: "酸性雨の原因となる人為的な大気汚染物質の組み合わせとして正しいものはどれ？",
+        choices: ["窒素酸化物（NOx）と硫黄酸化物（SOx）", "メタンとアルゴン", "オゾンとヘリウム", "ネオンと一酸化二窒素のみ"],
+        answer: 0,
+        explain: "石油・石炭の燃焼や自動車排ガス由来のSOx・NOxが雨水に溶けて酸性雨（pH≦5.6）になります。"
+      },
+      {
+        id: "q2", ch: 11, part: 6,
+        q: "地球全体の海面水位上昇の要因として誤っているものはどれ？",
+        choices: ["陸上の氷床の融解", "海水の熱膨張", "浮いている海氷の融解（直接の寄与）", "グリーンランド氷床の縮小"],
+        answer: 2,
+        explain: "海氷はすでに海水を押しのけているため、融けても直接は海面を押し上げません。"
+      },
+      {
+        id: "q3", ch: 12, part: 6,
+        q: "東北地方の太平洋側に冷涼で湿った北東風をもたらし、冷害の原因となる風は？",
+        choices: ["春一番", "やませ", "フェーン", "木枯らし"],
+        answer: 1,
+        explain: "オホーツク海気団から吹き出す冷たい北東風が「やませ」です。"
+      },
+      { id: "q4", ch: 6, part: 3,
+        q: "エルニーニョ現象時に太平洋赤道域で見られやすい傾向は？",
+        choices: ["東部で海面水温が平年より高くなる", "貿易風が極端に強まる", "ペルー沖の湧昇が最強になる", "西部で対流活動が極端に活発化する"],
+        answer: 0,
+        explain: "貿易風が弱まり、太平洋赤道域の東部〜中央部で海面水温が高い状態が続きます。"
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        masteredCards: [],
+        quizResults: {},
+        history: [50],
+        chapterScore: Object.fromEntries(CHAPTERS.map(c => [c.id, 30]))
+      };
+    }
+
+    let state = loadState();
+    let selectedPart = "all";
+    let cardIndex = 0;
+    let cardRevealed = false;
+    let quizIndex = 0;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function filteredChapters() {
+      return selectedPart === "all"
+        ? CHAPTERS
+        : CHAPTERS.filter(c => c.part === Number(selectedPart));
+    }
+
+    function renderFilter() {
+      const wrap = document.getElementById("partFilter");
+      const parts = ["all", 1, 2, 3, 4, 5, 6];
+      wrap.innerHTML = parts.map(p => {
+        const label = p === "all" ? "すべて" : `Part ${p}`;
+        const active = String(selectedPart) === String(p) ? "active" : "";
+        return `<button class="chip ${active}" data-part="${p}" type="button">${label}</button>`;
+      }).join("");
+      wrap.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPart = btn.dataset.part;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs() {
+      const vals = Object.values(state.chapterScore);
+      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      const okCount = state.masteredCards.length;
+      const quizVals = Object.values(state.quizResults);
+      const correct = quizVals.filter(v => v === true).length;
+      const qRate = quizVals.length ? Math.round((correct / quizVals.length) * 100) : 0;
+
+      document.getElementById("kpiMastery").textContent = `${avg}%`;
+      document.getElementById("kpiCards").textContent = `${okCount}/${CARDS.length}`;
+      document.getElementById("kpiQuiz").textContent = `${qRate}%`;
+    }
+
+    function drawPartChart() {
+      const canvas = document.getElementById("partChart");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const parts = [1, 2, 3, 4, 5, 6];
+      const padL = 70, padR = 24, padT = 20, barH = 22, gap = 12;
+
+      parts.forEach((p, idx) => {
+        const chs = CHAPTERS.filter(c => c.part === p);
+        const pct = Math.round(chs.reduce((s, c) => s + (state.chapterScore[c.id] || 0), 0) / chs.length);
+        const y = padT + idx * (barH + gap);
+        const w = canvas.width - padL - padR;
+
+        ctx.fillStyle = "#374151";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(`Part ${p}`, 14, y + 16);
+
+        ctx.fillStyle = "#e5e7eb";
+        ctx.fillRect(padL, y, w, barH);
+
+        ctx.fillStyle = "#059669";
+        ctx.fillRect(padL, y, (w * pct) / 100, barH);
+
+        ctx.fillStyle = "#111827";
+        ctx.fillText(`${pct}%`, padL + w - 42, y + 16);
+      });
+    }
+
+    function drawChapterChart() {
+      const canvas = document.getElementById("chapterChart");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const padL = 62, padR = 36, padT = 16, barH = 16, gap = 8;
+
+      CHAPTERS.forEach((c, idx) => {
+        const pct = state.chapterScore[c.id] || 0;
+        const y = padT + idx * (barH + gap);
+        const w = canvas.width - padL - padR;
+
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(`Ch.${c.id}`, 12, y + 13);
+
+        ctx.fillStyle = "#e5e7eb";
+        ctx.fillRect(padL, y, w, barH);
+
+        ctx.fillStyle = pct >= 70 ? "#059669" : pct >= 40 ? "#10b981" : "#f59e0b";
+        ctx.fillRect(padL, y, (w * pct) / 100, barH);
+
+        ctx.fillStyle = "#111827";
+        ctx.fillText(`${pct}%`, padL + w + 6, y + 13);
+      });
+    }
+
+    function drawHistoryChart() {
+      const canvas = document.getElementById("historyChart");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const hist = state.history.length ? state.history : [0];
+      const pad = 32;
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+
+      ctx.strokeStyle = "#d1d5db";
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, pad + h);
+      ctx.lineTo(pad + w, pad + h);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      hist.forEach((val, i) => {
+        const x = pad + (hist.length === 1 ? w / 2 : (i / (hist.length - 1)) * w);
+        const y = pad + h - (Math.min(100, Math.max(0, val)) / 100) * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#047857";
+      hist.forEach((val, i) => {
+        const x = pad + (hist.length === 1 ? w / 2 : (i / (hist.length - 1)) * w);
+        const y = pad + h - (Math.min(100, Math.max(0, val)) / 100) * h;
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function renderSummary() {
+      const list = document.getElementById("summaryList");
+      const chs = filteredChapters();
+      list.innerHTML = chs.map(c => {
+        const pct = state.chapterScore[c.id] || 0;
+        return `
+          <div class="chapter-item">
+            <div class="chapter-top">
+              <span class="chapter-title">${c.title}</span>
+              <span class="muted">${pct}%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="summary-box">${c.summary}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCard() {
+      const pool = selectedPart === "all" ? CARDS : CARDS.filter(c => c.part === Number(selectedPart));
+      const list = pool.length ? pool : CARDS;
+      cardIndex = cardIndex % list.length;
+      const item = list[cardIndex];
+      cardRevealed = false;
+      const el = document.getElementById("flashcard");
+      el.classList.remove("revealed");
+      document.getElementById("cardCounter").textContent = `${cardIndex + 1} / ${list.length}`;
+      document.getElementById("cardTag").textContent = `Part ${item.part}・Ch.${item.ch}`;
+      document.getElementById("cardQ").textContent = item.q;
+      document.getElementById("cardA").textContent = item.a;
+      el.onclick = () => {
+        cardRevealed = !cardRevealed;
+        el.classList.toggle("revealed", cardRevealed);
+      };
+      document.getElementById("cardOkBtn").onclick = () => {
+        if (!state.masteredCards.includes(item.id)) state.masteredCards.push(item.id);
+        state.chapterScore[item.ch] = Math.min(100, (state.chapterScore[item.ch] || 30) + 15);
+        saveState();
+        cardIndex = (cardIndex + 1) % list.length;
+        renderAll();
+      };
+      document.getElementById("cardRetryBtn").onclick = () => {
+        state.masteredCards = state.masteredCards.filter(id => id !== item.id);
+        state.chapterScore[item.ch] = Math.max(10, (state.chapterScore[item.ch] || 30) - 5);
+        saveState();
+        cardIndex = (cardIndex + 1) % list.length;
+        renderAll();
+      };
+    }
+
+    function renderQuiz() {
+      const pool = selectedPart === "all" ? QUIZZES : QUIZZES.filter(q => q.part === Number(selectedPart));
+      const list = pool.length ? pool : QUIZZES;
+      quizIndex = Math.max(0, Math.min(quizIndex, list.length - 1));
+      const q = list[quizIndex];
+
+      document.getElementById("quizCounter").textContent = `${quizIndex + 1} / ${list.length}`;
+      document.getElementById("quizQ").textContent = q.q;
+      const explain = document.getElementById("quizExplain");
+      explain.style.display = "none";
+
+      const choicesWrap = document.getElementById("quizChoices");
+      choicesWrap.innerHTML = q.choices.map((label, idx) =>
+        `<button class="choice-btn" data-idx="${idx}" type="button">${label}</button>`
+      ).join("");
+
+      choicesWrap.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const isOk = idx === q.answer;
+          state.quizResults[q.id] = isOk;
+          state.chapterScore[q.ch] = isOk
+            ? Math.min(100, (state.chapterScore[q.ch] || 30) + 20)
+            : Math.max(10, (state.chapterScore[q.ch] || 30) - 10);
+
+          const quizVals = Object.values(state.quizResults);
+          const score = Math.round((quizVals.filter(Boolean).length / quizVals.length) * 100);
+          state.history.push(score);
+          if (state.history.length > 15) state.history.shift();
+          saveState();
+
+          choicesWrap.querySelectorAll(".choice-btn").forEach((b, i) => {
+            if (i === q.answer) b.classList.add("correct");
+            else if (i === idx && !isOk) b.classList.add("wrong");
+          });
+          explain.style.display = "block";
+          explain.textContent = (isOk ? "正解！ " : "解説： ") + q.explain;
+          renderKPIs();
+          drawPartChart();
+          drawChapterChart();
+          drawHistoryChart();
+        });
+      });
+
+      document.getElementById("quizPrevBtn").onclick = () => {
+        quizIndex = (quizIndex - 1 + list.length) % list.length;
+        renderQuiz();
+      };
+      document.getElementById("quizNextBtn").onclick = () => {
+        quizIndex = (quizIndex + 1) % list.length;
+        renderQuiz();
+      };
+    }
+
+    function renderAll() {
+      renderFilter();
+      renderKPIs();
+      drawPartChart();
+      drawChapterChart();
+      drawHistoryChart();
+      renderSummary();
+      renderCard();
+      renderQuiz();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${target}`));
+      });
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      state = {
+        masteredCards: ["c1", "c2", "c3", "c5"],
+        quizResults: { q1: true, q2: true, q3: false, q4: true },
+        history: [40, 50, 65, 75, 80],
+        chapterScore: {
+          1: 85, 2: 75, 3: 70, 4: 60, 5: 80, 6: 65,
+          7: 55, 8: 70, 9: 60, 10: 50, 11: 90, 12: 75
+        }
+      };
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
